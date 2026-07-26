@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 
 describe GhInspector::Sidekick do
@@ -94,6 +96,29 @@ describe GhInspector::Sidekick do
 
       expect(@new_evidence).to receive(:inspector_received_empty_report)
       @subject.search 'Testing', @new_evidence
+    end
+  end
+
+  describe 'making a real HTTP request' do
+    let(:body) { File.read('spec/inspector/stubbed_example.json') }
+
+    before do
+      stub_request(:get, 'https://api.github.com/search/issues?q=Testing%20something+repo:orta/my_repo')
+        .to_return(status: 200, body: body, headers: { 'Content-Type' => 'application/json' })
+    end
+
+    it 'requests, parses and reports the results without stubbing get_api_results' do
+      results = @subject.search 'Testing something', @evidence
+
+      expect(results.total_results).to eq 33
+      expect(results.issues.first.title).to eq 'Travis CI with Ruby 1.9.x fails for recent pull requests'
+    end
+
+    it 'prints the request URL when the inspector is verbose' do
+      @inspector.verbose = true
+
+      expect { @subject.search 'Testing something', @evidence }
+        .to output(%r{URL: https://api\.github\.com/search/issues}).to_stdout
     end
   end
 end

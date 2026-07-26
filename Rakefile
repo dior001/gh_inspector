@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'bundler'
 require 'bundler/gem_tasks'
 begin
@@ -26,7 +28,7 @@ RuboCop::RakeTask.new(:rubocop) do |task|
 end
 
 task :readme do
-  readme = File.open("README.md", 'rb', &:read)
+  readme = File.binread("README.md")
 
   start_split = "## Usage"
   end_split = "## Development"
@@ -39,7 +41,7 @@ task :readme do
   files = ["lib/gh_inspector/inspector.rb", "lib/gh_inspector/sidekick.rb", "lib/gh_inspector/evidence.rb"]
   docs = YARD::Registry.load(files, true)
 
-  usage = "\n\n"
+  usage = +"\n\n"
   usage << "#### The Inspector\n\n"
   usage << docs.at("GhInspector::Inspector").docstring
   usage << "\n"
@@ -52,11 +54,12 @@ task :readme do
   usage << "\nProtocol for custom objects:\n\n"
   evidence.children.each do |method|
     next unless method.name.to_s.start_with? "inspector"
+
     params = method.parameters.flatten.compact
     usage << " - `#{method.name}(#{params.join ', '})` - #{method.docstring}\n"
   end
   usage << "\n"
 
   new_file = start + start_split + usage + end_split + finale
-  File.open("README.md", 'w') { |f| f.write new_file }
+  File.write("README.md", new_file)
 end

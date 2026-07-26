@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Note that the README is generated from the class comments, so it's a bit
 # wider scope than your average class comment.
 
@@ -39,15 +41,33 @@ module GhInspector
   #
 
   class Inspector
-    attr_accessor :repo_owner, :repo_name, :query, :sidekick, :verbose
+    # @return [String] the owner (user or organization) of the GitHub repo being searched.
+    attr_accessor :repo_owner
 
-    # Class init function with a "orta/project" style string
+    # @return [String] the name of the GitHub repo being searched.
+    attr_accessor :repo_name
+
+    # @return [String, nil] the last query that was searched for.
+    attr_accessor :query
+
+    # @return [Sidekick] the object that performs the actual GitHub API search.
+    attr_accessor :sidekick
+
+    # @return [Boolean] whether to print extra diagnostic output (e.g. the request URL).
+    attr_accessor :verbose
+
+    # Builds an inspector from a GitHub "owner/repo" style slug.
+    #
+    # @param slug [String] a repo identifier in "orta/eigen" form.
+    # @return [Inspector] a new inspector for the given repo.
     def self.from_slug(slug)
       details = slug.split '/'
       Inspector.new details.first, details.last
     end
 
-    # Init function with "orta", "project"
+    # @param repo_owner [String] the owner (user or organization) of the GitHub repo, e.g. "orta".
+    # @param repo_name [String] the name of the GitHub repo, e.g. "eigen".
+    # @param verbose [Boolean] whether to print extra diagnostic output, such as the request URL.
     def initialize(repo_owner, repo_name, verbose: false)
       self.repo_owner = repo_owner
       self.repo_name = repo_name
@@ -57,12 +77,22 @@ module GhInspector
 
     # Will do some magic to try and pull out a reasonable search query
     # for an exception, then searches with that
+    #
+    # @param exception [Exception] the raised exception to search for.
+    # @param delegate [#inspector_started_query, nil] an optional UI delegate conforming to the
+    #   {Evidence} protocol. Defaults to a new {Evidence} instance when omitted.
+    # @return [InspectionReport, nil] the report of matching issues, or `nil` on a network failure.
     def search_exception(exception, delegate = nil)
       query = ExceptionHound.new(exception).query
       search_query(query, delegate)
     end
 
     # Queries for an specific search string
+    #
+    # @param query [String] the search terms to send to the GitHub issue search API.
+    # @param delegate [#inspector_started_query, nil] an optional UI delegate conforming to the
+    #   {Evidence} protocol. Defaults to a new {Evidence} instance when omitted.
+    # @return [InspectionReport, nil] the report of matching issues, or `nil` on a network failure.
     def search_query(query, delegate = nil)
       delegate ||= Evidence.new
       sidekick.search(query, delegate)

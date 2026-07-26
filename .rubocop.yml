@@ -1,29 +1,62 @@
-# That looks wrong
-Layout/AlignHash:
-  Enabled: false
+plugins:
+  - rubocop-performance
 
-Layout/DotPosition:
-  Enabled: false
-
-# Cop supports --auto-correct.
-# Configuration parameters: EnforcedStyle, SupportedStyles.
-Layout/IndentHash:
-  Enabled: false
-
-Lint/HandleExceptions:
-  Enabled: false
-
-# the let(:key) { ... } should be allowed in tests
-Lint/ParenthesesAsGroupedExpression:
+AllCops:
+  NewCops: enable
+  TargetRubyVersion: 3.1
+  SuggestExtensions: false
   Exclude:
-    - 'spec/**/*'
+    - 'bin/**/*'
+    - 'vendor/**/*'
 
-# Cop supports --auto-correct.
-Lint/UnusedBlockArgument:
+# The %w might be confusing for new users.
+Style/WordArray:
+  MinSize: 19
+
+# Both string notations are okay.
+Style/StringLiterals:
   Enabled: false
 
-# Needed for $verbose
+# Having if in the same line might not always be good.
+Style/IfUnlessModifier:
+  Enabled: false
+
+# and/or read fine in this small codebase.
+Style/AndOr:
+  Enabled: false
+
+# raise and fail are both okay.
+Style/SignalException:
+  Enabled: false
+
+Style/RaiseArgs:
+  EnforcedStyle: exploded
+
+# $verbose-style globals aren't used here, but keep parity with the historical config.
 Style/GlobalVars:
+  Enabled: false
+
+# $? Exit
+Style/SpecialGlobalVars:
+  Enabled: false
+
+Style/Documentation:
+  Enabled: false
+
+Style/DoubleNegation:
+  Enabled: false
+
+Style/ClassVars:
+  Enabled: false
+
+Style/GuardClause:
+  Enabled: false
+
+# Better too much 'return' than one missing.
+Style/RedundantReturn:
+  Enabled: false
+
+Style/ZeroLengthPredicate:
   Enabled: false
 
 Lint/UnusedMethodArgument:
@@ -37,98 +70,45 @@ Lint/UselessAssignment:
   Exclude:
     - 'spec/**/*'
 
-# Offense count: 20
-Metrics/AbcSize:
-  Max: 60
+# the let(:key) { ... } style is fine in specs.
+Lint/ParenthesesAsGroupedExpression:
+  Exclude:
+    - 'spec/**/*'
 
 Metrics/BlockLength:
-  Enabled: false
+  Exclude:
+    - 'spec/**/*'
+    - '*.gemspec'
+    - 'Rakefile'
 
-# Configuration parameters: CountComments.
 Metrics/ClassLength:
   Max: 320
+
+Metrics/AbcSize:
+  Max: 60
 
 Metrics/CyclomaticComplexity:
   Max: 17
 
-# Configuration parameters: AllowURI, URISchemes.
-Metrics/LineLength:
-  Max: 370
-
-# options.rb might be large, we know that
 Metrics/MethodLength:
   Max: 60
-  Exclude:
-    - 'lib/*/options.rb'
 
-# Configuration parameters: CountKeywordArgs.
 Metrics/ParameterLists:
   Max: 17
 
 Metrics/PerceivedComplexity:
   Max: 18
 
+Layout/LineLength:
+  Max: 370
+
 Naming/FileName:
   Enabled: false
 
-# and and or is okay
-Style/AndOr:
-  Enabled: false
-
-# Cop supports --auto-correct.
-# Configuration parameters: EnforcedStyle, SupportedStyles.
-Style/BracesAroundHashParameters:
-  Enabled: false
-
-Style/ClassCheck:
-  EnforcedStyle: kind_of?
-
-Style/ClassVars:
-  Enabled: false
-
-Style/Documentation:
-  Enabled: false
-
-Style/DoubleNegation:
-  Enabled: false
-
-# Needed for $verbose
-Style/GlobalVars:
-  Enabled: false
-
-Style/GuardClause:
-  Enabled: false
-
-# Having if in the same line might not always be good
-Style/IfUnlessModifier:
-  Enabled: false
-
-Style/RaiseArgs:
-  EnforcedStyle: exploded
-
-# Better too much 'return' than one missing
-Style/RedundantReturn:
-  Enabled: false
-
-# Not a good thing
-Style/RedundantSelf:
-  Enabled: false
-
-# raise and fail are both okay
-Style/SignalException:
-  Enabled: false
-
-# $? Exit
-Style/SpecialGlobalVars:
-  Enabled: false
-
-# Both string notations are okay
-Style/StringLiterals:
-  Enabled: false
-
-# The %w might be confusing for new users
-Style/WordArray:
-  MinSize: 19
-
-Style/ZeroLengthPredicate:
-  Enabled: false
+# pretty_date.rb intentionally pairs the PrettyDate mixin with the `Time` reopen that
+# includes it, since neither makes sense on its own. spec_helper.rb defines two small,
+# closely related test-double classes for the delegate protocol.
+Style/OneClassPerFile:
+  Exclude:
+    - 'lib/gh_inspector/pretty_date.rb'
+    - 'spec/spec_helper.rb'

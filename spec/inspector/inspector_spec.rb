@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 
 describe GhInspector do
@@ -50,8 +52,5 @@ describe GhInspector::Inspector do
   it 'requests a search from the sidekick' do
     expect(@subject.sidekick).to receive(:search)
     @subject.search_query('Raising Issue')
-  end
-
-  describe 'delegate callbacks' do
   end
 end
